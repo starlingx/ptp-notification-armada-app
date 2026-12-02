@@ -75,6 +75,16 @@ location:
     tag: stx.14.0-v2.4.0
     pullPolicy: IfNotPresent
 
+# Image for the generic-device-plugin DaemonSet (templates/generic-device-plugin.yaml).
+# It is defined here, in the image: {repository, tag} form, so that sysinv adds
+# it to the app image list and prefixes it with the local registry
+# (registry.local:9001). Do not hardcode the image in the template.
+genericDevicePlugin:
+  image:
+    repository: docker.io/squat/generic-device-plugin
+    tag: f7c3291
+    pullPolicy: IfNotPresent
+
 ptptrackingv2:
   enabled: True
   imagePullSecrets: default-registry-key

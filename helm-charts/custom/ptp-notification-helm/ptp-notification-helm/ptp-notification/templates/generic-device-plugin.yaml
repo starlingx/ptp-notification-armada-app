@@ -204,8 +204,8 @@ spec:
           readOnly: true
       containers:
       - name: generic-device-plugin
-        image: "docker.io/squat/generic-device-plugin:f7c3291"
-        imagePullPolicy: IfNotPresent
+        image: "{{ .Values.genericDevicePlugin.image.repository }}:{{ .Values.genericDevicePlugin.image.tag }}"
+        imagePullPolicy: {{ .Values.genericDevicePlugin.image.pullPolicy }}
         args:
         - --domain
         - "devic.es"
