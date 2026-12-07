@@ -1,3 +1,8 @@
+#
+# Copyright (c) 2022-2026 Wind River Systems, Inc.
+#
+# SPDX-License-Identifier: Apache-2.0
+#
 from pecan import make_app
 from pecan.hooks import TransactionHook
 from pecan import conf
