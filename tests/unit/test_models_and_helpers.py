@@ -513,6 +513,41 @@ class TestPtpsyncUtilities(unittest.TestCase):
             sync_source,
             constants.ClockSourceType.TypeGNSS)
 
+    def test_check_results_local_gm_large_offset_ignored(self):
+        """Test that a stale large master_offset is ignored when node is GM.
+
+        When ptp4l becomes grandmaster (driven by ts2phc), it stops updating
+        master_offset in TIME_STATUS_NP.  The stale value must not cause a
+        false FREERUN result.
+        """
+        from trackingfunctionsdk.common.helpers \
+            import ptpsync
+        from trackingfunctionsdk.common.helpers \
+            import constants
+        result = {
+            constants.GM_PRESENT: 'true',
+            constants.MASTER_OFFSET: '999999999',  # stale, arbitrarily large
+            constants.GM_CLOCK_CLASS: '6',
+            constants.TIME_TRACEABLE: '1',
+            constants.GRANDMASTER_IDENTITY:
+                'same-id',
+            constants.CLOCK_IDENTITY:
+                'same-id',
+            constants.CLOCK_CLASS: '6',
+            constants.PORT.format(1): 'master',
+        }
+        sync_state, sync_source = (
+            ptpsync.check_results(
+                result, 8, 1,
+                offset_threshold=1000))
+        self.assertEqual(
+            sync_state,
+            constants.LOCKED_PHC_STATE,
+            "Local GM with stale master_offset should not be reported FREERUN")
+        self.assertEqual(
+            sync_source,
+            constants.ClockSourceType.TypeGNSS)
+
     def test_check_results_offset_exceeded(self):
         """Test Freerun on offset exceeded."""
         from trackingfunctionsdk.common.helpers \

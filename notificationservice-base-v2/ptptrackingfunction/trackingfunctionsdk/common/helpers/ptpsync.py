@@ -112,8 +112,13 @@ def check_results(result, total_ptp_keywords, port_count, offset_threshold=None)
     if (result[constants.GM_CLOCK_CLASS] not in ptp4l_clock_class_locked):
         sync_state = constants.FREERUN_PHC_STATE
 
-    # Check master offset if threshold provided and offset available
-    if offset_threshold and constants.MASTER_OFFSET in result:
+    # Check master offset if threshold provided and offset available.
+    # Skip this check when the local node is the grandmaster: ptp4l stops
+    # updating master_offset in TIME_STATUS_NP once it becomes GM (there is
+    # no upstream master to measure against), so the stale value is
+    # meaningless. When driven by ts2phc the PHC accuracy is determined by
+    # the GNSS/ts2phc state, not by master_offset.
+    if not local_gm and offset_threshold and constants.MASTER_OFFSET in result:
         try:
             master_offset = abs(int(result[constants.MASTER_OFFSET]))
             if master_offset > offset_threshold:
